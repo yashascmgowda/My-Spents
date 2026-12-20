@@ -44,7 +44,7 @@ create table if not exists public.categories (
   user_id uuid not null references auth.users(id) on delete cascade,
   name text not null check (char_length(btrim(name)) between 1 and 40),
   icon text not null default 'pricetag-outline' check (char_length(icon) between 1 and 60),
-  color text not null default '#6D28D9' check (color ~ '^#[0-9A-Fa-f]{6}$'),
+  color text not null default '#16A34A' check (color ~ '^#[0-9A-Fa-f]{6}$'),
   is_default boolean not null default false,
   sort_order integer not null default 100,
   created_at timestamptz not null default now(),

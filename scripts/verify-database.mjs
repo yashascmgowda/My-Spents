@@ -341,11 +341,11 @@ async function run() {
     );
 
     const custom = await one(
-      "insert into public.categories (user_id, name, icon, color) values ($1, 'Subscriptions', 'film-outline', '#6D28D9') returning id",
+      "insert into public.categories (user_id, name, icon, color) values ($1, 'Subscriptions', 'film-outline', '#16A34A') returning id",
       [USER_A],
     );
     await expectError(
-      "insert into public.categories (user_id, name, icon, color) values ('" + USER_A + "', 'subscriptions', 'film-outline', '#6D28D9')",
+      "insert into public.categories (user_id, name, icon, color) values ('" + USER_A + "', 'subscriptions', 'film-outline', '#16A34A')",
       /duplicate key|unique/i,
       'duplicate custom category insert is rejected by the unique index (case-insensitive)',
     );
