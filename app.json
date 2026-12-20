@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "My Spents",
+    "slug": "my-spents",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "myspents",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.myspents.app",
+      "buildNumber": "1"
+    },
+    "android": {
+      "package": "com.myspents.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#6D28D9"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png",
+      "name": "My Spents — Track. Understand. Save.",
+      "shortName": "My Spents",
+      "themeColor": "#6D28D9",
+      "backgroundColor": "#F8F7FC"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#F8F7FC"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "extra": {
+      "router": {}
+    }
+  }
+}
