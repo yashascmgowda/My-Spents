@@ -47,7 +47,15 @@
       "typedRoutes": false
     },
     "extra": {
-      "router": {}
-    }
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "7792b69e-f146-4960-b918-11537ec1346e"
+      }
+    },
+    "owner": "yashascmgowda"
   }
 }
