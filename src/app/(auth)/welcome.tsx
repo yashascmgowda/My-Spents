@@ -22,7 +22,7 @@ const FEATURES: { icon: React.ComponentProps<typeof Ionicons>['name']; title: st
     icon: 'pie-chart-outline',
     title: 'See the full picture',
     body: 'Charts, monthly reports and clear insights built only from your own records.',
-    color: '#6D28D9',
+    color: '#16A34A',
   },
   {
     icon: 'hand-left-outline',

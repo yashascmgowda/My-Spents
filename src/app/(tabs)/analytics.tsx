@@ -65,7 +65,7 @@ const PERIOD_CHIPS: { value: PeriodChip; label: string }[] = [
 ];
 
 const TONE_COLORS: Record<InsightTone, string> = {
-  purple: '#6D28D9',
+  purple: '#16A34A',
   green: '#059669',
   orange: '#EA580C',
   blue: '#2563EB',

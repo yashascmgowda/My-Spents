@@ -11,7 +11,7 @@ function mapCategory(row: Row): Category {
     user_id: String(row.user_id ?? ''),
     name: String(row.name ?? 'Other'),
     icon: String(row.icon ?? 'pricetag-outline'),
-    color: String(row.color ?? '#6D28D9'),
+    color: String(row.color ?? '#16A34A'),
     is_default: Boolean(row.is_default),
     sort_order: Number(row.sort_order) || 100,
     created_at: String(row.created_at ?? ''),

@@ -60,7 +60,7 @@ export default function CategoriesScreen() {
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [name, setName] = useState('');
   const [icon, setIcon] = useState('pricetag-outline');
-  const [color, setColor] = useState('#6D28D9');
+  const [color, setColor] = useState('#16A34A');
   const [nameError, setNameError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);

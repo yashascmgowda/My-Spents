@@ -74,7 +74,7 @@ export const CATEGORY_COLOR_OPTIONS = [
   '#C026D3',
   '#059669',
   '#64748B',
-  '#6D28D9',
+  '#16A34A',
   '#0891B2',
   '#CA8A04',
 ];

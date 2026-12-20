@@ -28,7 +28,7 @@ export function Card({
     borderRadius: 22,
     backgroundColor: variant === 'muted' ? colors.surfaceMuted : colors.surface,
     borderWidth: 1,
-    borderColor: variant === 'outline' ? colors.border : 'rgba(109, 40, 217, 0.06)',
+    borderColor: variant === 'outline' ? colors.border : 'rgba(22, 163, 74, 0.06)',
     ...(variant === 'default'
       ? {
           shadowColor: colors.shadow,
@@ -59,7 +59,7 @@ export function Card({
 
 export const cardShadow = StyleSheet.create({
   subtle: {
-    shadowColor: '#2E1065',
+    shadowColor: '#052E16',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,
     shadowRadius: 10,
