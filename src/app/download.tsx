@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { useTheme } from '@/contexts/ThemeProvider';
 
 const APK_URL =
-  'https://expo.dev/artifacts/eas/fzw_nt8dTIHLpd-Ileommcpdsb_AcTn0Lr32PdPuUi0.apk';
+  'https://expo.dev/artifacts/eas/LCCTKtp83WGLpwEhFiqHxi4jBAbq5tBYtYfzQO0SGC0.apk';
 
 export default function DownloadScreen() {
   const { colors } = useTheme();

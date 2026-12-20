@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import * as Updates from 'expo-updates';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeProvider';
@@ -132,6 +133,7 @@ export default function SettingsScreen() {
   const [savingKey, setSavingKey] = useState<string | null>(null);
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [checkingUpdates, setCheckingUpdates] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const defaultCurrency = profile?.default_currency ?? 'INR';
@@ -213,6 +215,34 @@ export default function SettingsScreen() {
       showToast(logoutError instanceof Error ? logoutError.message : 'Could not log out. Please try again.', 'error');
     } finally {
       setLoggingOut(false);
+    }
+  };
+
+  const handleCheckUpdates = async () => {
+    if (checkingUpdates) return;
+    if (!Updates.isEnabled) {
+      showToast('Updates are not available in this build.', 'info');
+      return;
+    }
+    setCheckingUpdates(true);
+    try {
+      const result = await Updates.checkForUpdateAsync();
+      if (result.isAvailable) {
+        await Updates.fetchUpdateAsync();
+        const ok = await confirm({
+          title: 'Update ready',
+          message: 'A new version has been downloaded. Restart now to apply it?',
+          confirmLabel: 'Restart',
+          cancelLabel: 'Later',
+        });
+        if (ok) await Updates.reloadAsync();
+      } else {
+        showToast('You are on the latest version.', 'success');
+      }
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Could not check for updates.', 'error');
+    } finally {
+      setCheckingUpdates(false);
     }
   };
 
@@ -489,6 +519,15 @@ export default function SettingsScreen() {
               v1.0.0
             </AppText>
           </View>
+          <Divider />
+          <SettingsRow
+            icon="refresh-outline"
+            label="Check for updates"
+            subtitle="Download the latest version without reinstalling"
+            onPress={() => void handleCheckUpdates()}
+            disabled={checkingUpdates}
+            right={checkingUpdates ? <ActivityIndicator size="small" color={colors.primary} /> : undefined}
+          />
           <Divider />
           <View style={styles.privacyRow}>
             <Ionicons name="shield-checkmark-outline" size={17} color={colors.success} />

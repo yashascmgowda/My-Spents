@@ -43,6 +43,13 @@
         }
       ]
     ],
+    "updates": {
+      "url": "https://u.expo.dev/7792b69e-f146-4960-b918-11537ec1346e",
+      "fallbackToCacheTimeout": 0
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
     "experiments": {
       "typedRoutes": false
     },

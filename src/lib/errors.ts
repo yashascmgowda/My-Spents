@@ -63,6 +63,9 @@ export function friendlyError(error: unknown, fallback = 'Something went wrong. 
   if (lower.includes('row-level security') || lower.includes('permission denied')) {
     return 'You do not have access to this record.';
   }
+  if (lower.includes("'direction' column") || lower.includes('direction column') || lower.includes('column "direction"')) {
+    return 'Database setup is required: open Supabase SQL Editor, paste the migration, and run it once. Then try again.';
+  }
   if (lower.includes('jwt') && (lower.includes('expired') || lower.includes('invalid'))) {
     return 'Your session has expired. Please log in again.';
   }
