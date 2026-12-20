@@ -101,12 +101,13 @@ function AppNavigator() {
   const rootSegment = (segments as string[])[0];
   const inAuthGroup = rootSegment === '(auth)';
   const onResetScreen = rootSegment === 'reset-password';
+  const onDownloadScreen = rootSegment === 'download';
 
   if (initializing) return <BootView />;
 
   // Guard routes declaratively so signed-out users never render app screens
   // and signed-in users never see the welcome/login flow.
-  if (!session && !inAuthGroup && !onResetScreen) {
+  if (!session && !inAuthGroup && !onResetScreen && !onDownloadScreen) {
     return <Redirect href="/(auth)/welcome" />;
   }
   if (session && inAuthGroup) {
@@ -135,6 +136,7 @@ function AppNavigator() {
       >
         <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
         <Stack.Screen name="reset-password" options={{ animation: 'fade' }} />
+        <Stack.Screen name="download" options={{ animation: 'fade' }} />
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen name="expense-form" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="lending/index" />
