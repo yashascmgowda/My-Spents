@@ -74,12 +74,10 @@ function LendingCard({ record, repayments, onPress, today }: LendingCardProps) {
           <AppText variant="caption" color={colors.textMuted}>
             {record.status === 'repaid' ? 'Fully repaid' : 'Outstanding'}
           </AppText>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
-            <View style={[styles.directionBadge, { backgroundColor: borrowed ? colors.warningSoft : colors.primarySoft }]}>
-              <AppText variant="caption" color={borrowed ? '#B45309' : colors.primaryDark} style={{ fontFamily: 'Manrope_700Bold' }}>
-                {borrowed ? 'Borrowed' : 'Lent'}
-              </AppText>
-            </View>
+          <View style={[styles.directionBadge, { backgroundColor: borrowed ? colors.warningSoft : colors.primarySoft, marginTop: 4 }]}>
+            <AppText variant="caption" color={borrowed ? '#B45309' : colors.primaryDark} style={{ fontFamily: 'Manrope_700Bold' }}>
+              {borrowed ? 'Borrowed' : 'Lent'}
+            </AppText>
           </View>
           <AppText variant="amountSmall" color={record.status === 'repaid' ? colors.success : colors.text} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>
             {formatCurrency(outstanding, record.currency)}
@@ -157,7 +155,7 @@ export default function LendingListScreen() {
   );
 
   const summaries = useMemo(
-    () => summarizeLendingByCurrency(summaryRecords, repayments, [defaultCurrency], directionFilter === 'all' ? undefined : directionFilter),
+    () => summarizeLendingByCurrency(summaryRecords, repayments, [defaultCurrency]),
     [summaryRecords, repayments, defaultCurrency, directionFilter],
   );
 

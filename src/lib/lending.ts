@@ -1,5 +1,5 @@
 import { roundMoney, validateAmount } from './format';
-import type { LendingDirection, LendingRecord, LendingStatus, Repayment } from './types';
+import type { LendingRecord, LendingStatus, Repayment } from './types';
 
 export interface LendingSummary {
   currency: string;
@@ -106,7 +106,6 @@ export function summarizeLendingByCurrency(
   records: LendingRecord[],
   repayments: Repayment[],
   currencies?: string[] | null,
-  direction?: LendingDirection,
 ): LendingSummary[] {
   const codes = new Set<string>();
   for (const record of records) codes.add((record.currency || 'INR').toUpperCase());
@@ -117,21 +116,16 @@ export function summarizeLendingByCurrency(
     if (b === pref && a !== pref) return 1;
     return a.localeCompare(b);
   });
-  return ordered.map((currency) => summarizeLending(records, repayments, currency, direction));
+  return ordered.map((currency) => summarizeLending(records, repayments, currency));
 }
 
 export function summarizeLending(
   records: LendingRecord[],
   repayments: Repayment[],
   currency: string,
-  direction?: LendingDirection,
 ): LendingSummary {
   const code = currency.toUpperCase();
-  const matchingRecords = records.filter((record) => {
-    if ((record.currency || 'INR').toUpperCase() !== code) return false;
-    if (direction && (record.direction || 'lent') !== direction) return false;
-    return true;
-  });
+  const matchingRecords = records.filter((record) => (record.currency || 'INR').toUpperCase() === code);
   const recordIds = new Set(matchingRecords.map((record) => record.id));
   const matchingRepayments = repayments.filter((repayment) => recordIds.has(repayment.lending_record_id));
 

@@ -13,8 +13,7 @@ export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 export const LENDING_STATUSES = ['pending', 'partial', 'repaid'] as const;
 export type LendingStatus = (typeof LENDING_STATUSES)[number];
 
-export const LENDING_DIRECTIONS = ['lent', 'borrowed'] as const;
-export type LendingDirection = (typeof LENDING_DIRECTIONS)[number];
+export type LendingDirection = 'lent' | 'borrowed';
 
 export type ThemePreference = 'lavender' | 'mist' | 'rose';
 

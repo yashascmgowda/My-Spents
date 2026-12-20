@@ -151,15 +151,17 @@ export default function HomeScreen() {
     );
   }, [expenses, defaultCurrency, monthKey]);
 
+  const lentRecords = useMemo(() => lending.filter((record) => (record.direction || 'lent') === 'lent'), [lending]);
+  const borrowedRecords = useMemo(() => lending.filter((record) => (record.direction || 'lent') === 'borrowed'), [lending]);
   const lendingSummary = useMemo(
-    () => summarizeLending(lending, repayments, defaultCurrency, 'lent'),
-    [lending, repayments, defaultCurrency],
+    () => summarizeLending(lentRecords, repayments, defaultCurrency),
+    [lentRecords, repayments, defaultCurrency],
   );
   const borrowedSummary = useMemo(
-    () => summarizeLending(lending, repayments, defaultCurrency, 'borrowed'),
-    [lending, repayments, defaultCurrency],
+    () => summarizeLending(borrowedRecords, repayments, defaultCurrency),
+    [borrowedRecords, repayments, defaultCurrency],
   );
-  const hasBorrowed = useMemo(() => lending.some((record) => (record.direction || 'lent') === 'borrowed'), [lending]);
+  const hasBorrowed = borrowedSummary.totalCount > 0;
   const otherLendingSummaries = useMemo(
     () =>
       summarizeLendingByCurrency(lending, repayments, [defaultCurrency]).filter(
