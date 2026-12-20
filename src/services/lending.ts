@@ -25,9 +25,10 @@ function number(value: unknown): number {
 
 function mapLending(row: Row): LendingRecord {
   const status = text(row.status, 'pending') as LendingStatus;
-  return {
+      return {
     id: text(row.id),
     user_id: text(row.user_id),
+    direction: text(row.direction, 'lent') === 'borrowed' ? 'borrowed' : 'lent',
     person_name: text(row.person_name, 'Unknown'),
     original_amount: number(row.original_amount),
     outstanding_amount: number(row.outstanding_amount),
@@ -120,6 +121,7 @@ export async function createLending(userId: string, input: LendingInput): Promis
     .from('lending_records')
     .insert({
       user_id: userId,
+      direction: input.direction === 'borrowed' ? 'borrowed' : 'lent',
       person_name: input.person_name.trim(),
       original_amount: roundMoney(Number(input.original_amount)),
       currency: getCurrency(input.currency).code,
@@ -140,6 +142,7 @@ export async function updateLending(userId: string, id: string, input: LendingIn
   const { data, error } = await supabase
     .from('lending_records')
     .update({
+      direction: input.direction === 'borrowed' ? 'borrowed' : 'lent',
       person_name: input.person_name.trim(),
       original_amount: roundMoney(Number(input.original_amount)),
       currency: getCurrency(input.currency).code,

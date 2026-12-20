@@ -152,9 +152,14 @@ export default function HomeScreen() {
   }, [expenses, defaultCurrency, monthKey]);
 
   const lendingSummary = useMemo(
-    () => summarizeLending(lending, repayments, defaultCurrency),
+    () => summarizeLending(lending, repayments, defaultCurrency, 'lent'),
     [lending, repayments, defaultCurrency],
   );
+  const borrowedSummary = useMemo(
+    () => summarizeLending(lending, repayments, defaultCurrency, 'borrowed'),
+    [lending, repayments, defaultCurrency],
+  );
+  const hasBorrowed = useMemo(() => lending.some((record) => (record.direction || 'lent') === 'borrowed'), [lending]);
   const otherLendingSummaries = useMemo(
     () =>
       summarizeLendingByCurrency(lending, repayments, [defaultCurrency]).filter(
@@ -611,6 +616,45 @@ export default function HomeScreen() {
                 </>
               )}
             </Card>
+
+            {hasBorrowed ? (
+              <Card style={{ marginTop: 14 }}>
+                <SectionHeader
+                  title="Money received from friends"
+                  actionLabel="Open"
+                  onAction={() => router.push('/lending?direction=borrowed' as never)}
+                />
+                <View style={styles.lendingGrid}>
+                  <View style={[styles.lendingTile, { backgroundColor: colors.surfaceMuted }]}>
+                    <AppText variant="caption" color={colors.textSecondary}>Total received</AppText>
+                    <AppText variant="title" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ marginTop: 2 }}>
+                      {formatCurrency(borrowedSummary.totalLent, defaultCurrency)}
+                    </AppText>
+                  </View>
+                  <View style={[styles.lendingTile, { backgroundColor: colors.surfaceMuted }]}>
+                    <AppText variant="caption" color={colors.textSecondary}>Paid back</AppText>
+                    <AppText variant="title" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ marginTop: 2 }}>
+                      {formatCurrency(borrowedSummary.totalReceived, defaultCurrency)}
+                    </AppText>
+                  </View>
+                  <View style={[styles.lendingTile, { backgroundColor: colors.warningSoft }]}>
+                    <AppText variant="caption" color="#B45309">Still owed</AppText>
+                    <AppText variant="title" color="#B45309" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ marginTop: 2 }}>
+                      {formatCurrency(borrowedSummary.outstanding, defaultCurrency)}
+                    </AppText>
+                  </View>
+                  <View style={[styles.lendingTile, { backgroundColor: colors.surfaceMuted }]}>
+                    <AppText variant="caption" color={colors.textSecondary}>Fully paid</AppText>
+                    <AppText variant="title" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ marginTop: 2 }}>
+                      {formatCurrency(borrowedSummary.totalRepaidCompleted, defaultCurrency)}
+                    </AppText>
+                  </View>
+                </View>
+                <AppText variant="caption" color={colors.textMuted} style={{ marginTop: 8, lineHeight: 17 }}>
+                  Kept separate from expenses and from money you lent. Repayments are money you paid back.
+                </AppText>
+              </Card>
+            ) : null}
 
             <AppText variant="caption" color={colors.textMuted} center style={{ marginTop: 20 }}>
               My Spents · Track. Understand. Save.

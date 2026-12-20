@@ -28,6 +28,7 @@ import { FormErrorBanner, InfoBanner } from '@/components/ui/FormBits';
 import { Input } from '@/components/ui/Input';
 import { FormScreen, LoadingView, Screen, ScreenHeader } from '@/components/ui/Screen';
 import { SelectSheet } from '@/components/ui/SelectSheet';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { StatusPill } from '@/components/ui/StatusPill';
 
 interface LendingErrors {
@@ -40,6 +41,7 @@ interface LendingErrors {
 }
 
 interface Snapshot {
+  direction: 'lent' | 'borrowed';
   name: string;
   amountInput: string;
   currency: string;
@@ -71,6 +73,7 @@ export default function LendingFormScreen() {
   const today = todayISO();
   const defaultCurrency = profile?.default_currency ?? 'INR';
 
+  const [direction, setDirection] = useState<'lent' | 'borrowed'>('lent');
   const [name, setName] = useState('');
   const [amountInput, setAmountInput] = useState('');
   const [currency, setCurrency] = useState(defaultCurrency);
@@ -83,6 +86,7 @@ export default function LendingFormScreen() {
   const [hydratedId, setHydratedId] = useState<string | null>(null);
   const [initialSnapshot, setInitialSnapshot] = useState(() =>
     snapshotOf({
+      direction: 'lent',
       name: '',
       amountInput: '',
       currency: defaultCurrency,
@@ -97,6 +101,7 @@ export default function LendingFormScreen() {
   useEffect(() => {
     if (!editingId || !editing || hydratedId === editing.id) return;
     const loadedAmount = String(editing.original_amount);
+    setDirection(editing.direction === 'borrowed' ? 'borrowed' : 'lent');
     setName(editing.person_name);
     setAmountInput(loadedAmount);
     setCurrency(editing.currency);
@@ -105,6 +110,7 @@ export default function LendingFormScreen() {
     setNotes(editing.description ?? '');
     setInitialSnapshot(
       snapshotOf({
+        direction: editing.direction === 'borrowed' ? 'borrowed' : 'lent',
         name: editing.person_name,
         amountInput: loadedAmount,
         currency: editing.currency,
@@ -122,7 +128,7 @@ export default function LendingFormScreen() {
   );
 
   const dirty =
-    snapshotOf({ name, amountInput, currency, lentDate, expectedDate, notes }) !== initialSnapshot;
+    snapshotOf({ direction, name, amountInput, currency, lentDate, expectedDate, notes }) !== initialSnapshot;
 
   const clearError = (key: keyof LendingErrors) => {
     setErrors((current) => (current[key] ? { ...current, [key]: undefined } : current));
@@ -179,6 +185,7 @@ export default function LendingFormScreen() {
     return {
       valid: true,
       input: {
+        direction,
         person_name: cleanName,
         original_amount: amountResult.value,
         currency,
@@ -206,7 +213,7 @@ export default function LendingFormScreen() {
         await createLending.mutateAsync(result.input);
         showToast('Lending record added.', 'success');
       }
-      setInitialSnapshot(snapshotOf({ name, amountInput, currency, lentDate, expectedDate, notes }));
+      setInitialSnapshot(snapshotOf({ direction, name, amountInput, currency, lentDate, expectedDate, notes }));
       leave();
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Could not save the lending record. Please try again.';
@@ -281,13 +288,34 @@ export default function LendingFormScreen() {
         subtitle={
           editingId
             ? 'Update the details. Repayments are managed on the record page.'
-            : 'Record money you gave to someone and expect to get back.'
+            : direction === 'lent'
+              ? 'Record money you gave to someone and expect to get back.'
+              : 'Record money a friend gave you that you will pay back.'
         }
         onBack={() => void handleCancel()}
         fallbackRoute="/lending"
       />
 
       <FormErrorBanner message={submitError} />
+
+      <View style={{ marginBottom: 4 }}>
+        <AppText variant="micro" color={colors.textMuted} style={{ marginBottom: 8 }}>
+          DIRECTION
+        </AppText>
+        <SegmentedControl<'lent' | 'borrowed'>
+          options={[
+            { label: 'I lent money', value: 'lent' },
+            { label: 'I borrowed', value: 'borrowed' },
+          ]}
+          value={direction}
+          onChange={setDirection}
+        />
+        <AppText variant="caption" color={colors.textSecondary} style={{ marginTop: 8, lineHeight: 17 }}>
+          {direction === 'lent'
+            ? 'Money you gave to a friend. Repayments reduce what they owe you.'
+            : 'Money a friend gave you. Repayments reduce what you owe them.'}
+        </AppText>
+      </View>
 
       {editing ? (
         <Card variant="muted" padding={14}>
@@ -332,7 +360,7 @@ export default function LendingFormScreen() {
       <Card padding={16}>
         <View style={styles.amountHeader}>
           <AppText variant="micro" color={colors.textMuted}>
-            AMOUNT LENT
+            {direction === 'lent' ? 'AMOUNT LENT' : 'AMOUNT RECEIVED'}
           </AppText>
           <AppText variant="caption" color={colors.textSecondary}>
             {currencyInfo.name}
@@ -372,7 +400,7 @@ export default function LendingFormScreen() {
             returnKeyType="done"
             autoFocus={!editingId}
             maxLength={15}
-            accessibilityLabel="Amount lent"
+            accessibilityLabel={direction === 'lent' ? 'Amount lent' : 'Amount received'}
             selectionColor={colors.primary}
             style={[
               styles.amountInput,
@@ -406,7 +434,7 @@ export default function LendingFormScreen() {
       </Card>
 
       <DateField
-        label="Date lent"
+        label={direction === 'lent' ? 'Date lent' : 'Date received'}
         value={lentDate}
         onPress={() => setCalendarTarget('lent')}
         error={errors.date}
@@ -467,7 +495,7 @@ export default function LendingFormScreen() {
           }
         }}
         onClose={() => setCalendarTarget(null)}
-        title={calendarTarget === 'lent' ? 'Select lending date' : 'Select expected repayment date'}
+        title={calendarTarget === 'lent' ? (direction === 'lent' ? 'Select lending date' : 'Select received date') : 'Select expected repayment date'}
         maxDate={calendarTarget === 'lent' ? today : null}
         minDate={calendarTarget === 'expected' ? lentDate : null}
         allowClear={calendarTarget === 'expected'}

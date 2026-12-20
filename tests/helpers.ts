@@ -29,6 +29,7 @@ export function makeLending(overrides: Partial<LendingRecord> = {}): LendingReco
   return {
     id: `lending-${sequence}`,
     user_id: 'user-a',
+    direction: 'lent',
     person_name: `Person ${sequence}`,
     original_amount: 1000,
     outstanding_amount: 1000,

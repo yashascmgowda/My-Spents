@@ -13,6 +13,9 @@ export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 export const LENDING_STATUSES = ['pending', 'partial', 'repaid'] as const;
 export type LendingStatus = (typeof LENDING_STATUSES)[number];
 
+export const LENDING_DIRECTIONS = ['lent', 'borrowed'] as const;
+export type LendingDirection = (typeof LENDING_DIRECTIONS)[number];
+
 export type ThemePreference = 'lavender' | 'mist' | 'rose';
 
 export interface Profile {
@@ -76,6 +79,7 @@ export interface ExpenseInput {
 export interface LendingRecord {
   id: string;
   user_id: string;
+  direction: LendingDirection;
   person_name: string;
   original_amount: number;
   outstanding_amount: number;
@@ -89,6 +93,7 @@ export interface LendingRecord {
 }
 
 export interface LendingInput {
+  direction: LendingDirection;
   person_name: string;
   original_amount: number;
   currency: string;

@@ -93,6 +93,7 @@ export default function LendingDetailScreen() {
   const deleteRepaymentMutation = useDeleteRepayment();
 
   const record = records.find((item) => item.id === recordId);
+  const borrowed = record?.direction === 'borrowed';
 
   const [deletingRecord, setDeletingRecord] = useState(false);
   const [deletingRepaymentId, setDeletingRepaymentId] = useState<string | null>(null);
@@ -431,7 +432,7 @@ export default function LendingDetailScreen() {
 
           <View style={styles.metricsGrid}>
             <View style={[styles.metricTile, { backgroundColor: colors.surfaceMuted }]}>
-              <AppText variant="caption" color={colors.textSecondary}>Amount lent</AppText>
+              <AppText variant="caption" color={colors.textSecondary}>{borrowed ? 'Amount received' : 'Amount lent'}</AppText>
               <AppText variant="title" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ marginTop: 2 }}>
                 {formatCurrency(record.original_amount, record.currency)}
               </AppText>
@@ -460,7 +461,7 @@ export default function LendingDetailScreen() {
             <View style={styles.dateRow}>
               <Ionicons name="calendar-outline" size={17} color={colors.textMuted} />
               <AppText variant="small" color={colors.textSecondary} style={{ flex: 1 }}>
-                Lent on
+                {borrowed ? 'Received on' : 'Lent on'}
               </AppText>
               <AppText variant="smallMedium">{formatDateLong(record.lent_date)}</AppText>
             </View>
@@ -522,8 +523,10 @@ export default function LendingDetailScreen() {
           <SectionHeader title="Repayment history" />
           <AppText variant="caption" color={colors.textSecondary} style={{ marginTop: -6, marginBottom: 10 }}>
             {recordRepayments.length === 0
-              ? 'No money received back yet.'
-              : `${recordRepayments.length} ${recordRepayments.length === 1 ? 'repayment' : 'repayments'} · ${formatCurrency(repaid, record.currency)} received`}
+              ? borrowed
+                ? 'No payments made back yet.'
+                : 'No money received back yet.'
+              : `${recordRepayments.length} ${recordRepayments.length === 1 ? 'repayment' : 'repayments'} · ${formatCurrency(repaid, record.currency)} ${borrowed ? 'paid back' : 'received'}`}
           </AppText>
 
           {recordRepayments.length === 0 ? (
@@ -533,7 +536,9 @@ export default function LendingDetailScreen() {
               title="No repayments yet"
               message={
                 outstanding > 0
-                  ? 'When you receive money back, record it here as a partial or full repayment.'
+                  ?             borrowed
+              ? 'When you pay money back, record it here as a partial or full repayment.'
+              : 'When you receive money back, record it here as a partial or full repayment.'
                   : 'This loan is fully repaid.'
               }
               actionLabel={outstanding > 0 ? 'Record repayment' : undefined}

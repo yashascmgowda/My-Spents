@@ -6,7 +6,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeProvider';
 import { useLendingRecords, useRepayments } from '@/hooks/useLending';
@@ -42,6 +42,7 @@ interface LendingCardProps {
 function LendingCard({ record, repayments, onPress, today }: LendingCardProps) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const borrowed = record.direction === 'borrowed';
   const repaid = totalRepaidForRecord(repayments, record.id);
   const outstanding = Math.max(0, record.original_amount - repaid);
   const progress = record.original_amount > 0 ? Math.min(100, Math.max(0, (repaid / record.original_amount) * 100)) : 0;
@@ -62,7 +63,7 @@ function LendingCard({ record, repayments, onPress, today }: LendingCardProps) {
             {record.person_name}
           </AppText>
           <AppText variant="caption" color={colors.textSecondary} numberOfLines={1} style={{ marginTop: 2 }}>
-            Lent {formatDateLong(record.lent_date)} · {record.currency}
+            {borrowed ? 'Received' : 'Lent'} {formatDateLong(record.lent_date)} · {record.currency}
           </AppText>
         </View>
         <StatusPill status={record.status} overdue={overdue} />
@@ -73,6 +74,13 @@ function LendingCard({ record, repayments, onPress, today }: LendingCardProps) {
           <AppText variant="caption" color={colors.textMuted}>
             {record.status === 'repaid' ? 'Fully repaid' : 'Outstanding'}
           </AppText>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
+            <View style={[styles.directionBadge, { backgroundColor: borrowed ? colors.warningSoft : colors.primarySoft }]}>
+              <AppText variant="caption" color={borrowed ? '#B45309' : colors.primaryDark} style={{ fontFamily: 'Manrope_700Bold' }}>
+                {borrowed ? 'Borrowed' : 'Lent'}
+              </AppText>
+            </View>
+          </View>
           <AppText variant="amountSmall" color={record.status === 'repaid' ? colors.success : colors.text} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>
             {formatCurrency(outstanding, record.currency)}
           </AppText>
@@ -116,9 +124,13 @@ export default function LendingListScreen() {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const router = useRouter();
+  const params = useLocalSearchParams<{ direction?: string }>();
   const { profile } = useAuth();
   const defaultCurrency = profile?.default_currency ?? 'INR';
   const today = todayISO();
+
+  const initialDirection = params.direction === 'borrowed' ? 'borrowed' : params.direction === 'lent' ? 'lent' : 'all';
+  const [directionFilter, setDirectionFilter] = useState<'all' | 'lent' | 'borrowed'>(initialDirection);
 
   const {
     data: records = [],
@@ -136,14 +148,23 @@ export default function LendingListScreen() {
   const [tab, setTab] = useState<LendingTab>('all');
   const [search, setSearch] = useState('');
 
+  const summaryRecords = useMemo(
+    () =>
+      directionFilter === 'all'
+        ? records
+        : records.filter((record) => (record.direction || 'lent') === directionFilter),
+    [records, directionFilter],
+  );
+
   const summaries = useMemo(
-    () => summarizeLendingByCurrency(records, repayments, [defaultCurrency]),
-    [records, repayments, defaultCurrency],
+    () => summarizeLendingByCurrency(summaryRecords, repayments, [defaultCurrency], directionFilter === 'all' ? undefined : directionFilter),
+    [summaryRecords, repayments, defaultCurrency, directionFilter],
   );
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     let rows = sortLendingRecords(records);
+    if (directionFilter !== 'all') rows = rows.filter((record) => (record.direction || 'lent') === directionFilter);
     if (tab === 'pending') rows = rows.filter((record) => record.status !== 'repaid');
     if (tab === 'completed') rows = rows.filter((record) => record.status === 'repaid');
     if (tab === 'all') {
@@ -201,6 +222,18 @@ export default function LendingListScreen() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
+          <View style={{ marginBottom: 12 }}>
+            <SegmentedControl<'all' | 'lent' | 'borrowed'>
+              options={[
+                { label: 'All', value: 'all' },
+                { label: 'Lent', value: 'lent' },
+                { label: 'Borrowed', value: 'borrowed' },
+              ]}
+              value={directionFilter}
+              onChange={setDirectionFilter}
+            />
+          </View>
+
           {/* Per-currency summaries. Currencies are never added together. */}
           {summaries.map((summary) => (
             <Card key={summary.currency} style={{ marginBottom: 12 }}>
@@ -481,6 +514,11 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'space-between',
       gap: 8,
       marginTop: 7,
+    },
+    directionBadge: {
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: 8,
     },
   });
 }

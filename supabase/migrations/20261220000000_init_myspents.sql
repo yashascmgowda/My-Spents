@@ -86,6 +86,7 @@ create index if not exists expenses_user_currency_idx
 create table if not exists public.lending_records (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  direction text not null default 'lent' check (direction in ('lent', 'borrowed')),
   person_name text not null check (char_length(btrim(person_name)) between 1 and 120),
   original_amount numeric(14, 2) not null check (original_amount > 0),
   outstanding_amount numeric(14, 2) not null default 0 check (
@@ -644,6 +645,20 @@ begin
   for r in select id from auth.users loop
     perform public.seed_default_categories(r.id);
   end loop;
+end;
+$$;
+
+-- Backfill: direction column for lending records (added for borrowed money support).
+alter table public.lending_records add column if not exists direction text not null default 'lent';
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'lending_records_direction_check'
+  ) then
+    alter table public.lending_records
+      add constraint lending_records_direction_check check (direction in ('lent', 'borrowed'));
+  end if;
 end;
 $$;
 
