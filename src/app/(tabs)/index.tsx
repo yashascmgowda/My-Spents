@@ -558,7 +558,7 @@ export default function HomeScreen() {
             {/* Lending summary */}
             <Card style={{ marginTop: 14 }}>
               <SectionHeader
-                title="Money lent & received"
+                title="Money lent to friends"
                 actionLabel="Open"
                 onAction={() => router.push('/lending')}
               />
@@ -619,8 +619,7 @@ export default function HomeScreen() {
               )}
             </Card>
 
-            {hasBorrowed ? (
-              <Card style={{ marginTop: 14 }}>
+            <Card style={{ marginTop: 14 }}>
                 <SectionHeader
                   title="Money received from friends"
                   actionLabel="Open"
@@ -655,8 +654,17 @@ export default function HomeScreen() {
                 <AppText variant="caption" color={colors.textMuted} style={{ marginTop: 8, lineHeight: 17 }}>
                   Kept separate from expenses and from money you lent. Repayments are money you paid back.
                 </AppText>
+                {borrowedRecords.length === 0 ? (
+                  <Button
+                    label="Add borrowed record"
+                    onPress={() => router.push('/lending/form?direction=borrowed' as never)}
+                    variant="secondary"
+                    size="sm"
+                    icon="add"
+                    style={{ marginTop: 12 }}
+                  />
+                ) : null}
               </Card>
-            ) : null}
 
             <AppText variant="caption" color={colors.textMuted} center style={{ marginTop: 20 }}>
               My Spents · Track. Understand. Save.

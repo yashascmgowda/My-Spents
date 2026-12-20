@@ -58,8 +58,9 @@ export default function LendingFormScreen() {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const router = useRouter();
-  const params = useLocalSearchParams<{ id?: string }>();
+  const params = useLocalSearchParams<{ id?: string; direction?: string }>();
   const editingId = typeof params.id === 'string' && params.id.length > 0 ? params.id : undefined;
+  const initialDirection = params.direction === 'borrowed' ? 'borrowed' : 'lent';
 
   const { profile } = useAuth();
   const { showToast } = useToast();
@@ -73,7 +74,7 @@ export default function LendingFormScreen() {
   const today = todayISO();
   const defaultCurrency = profile?.default_currency ?? 'INR';
 
-  const [direction, setDirection] = useState<'lent' | 'borrowed'>('lent');
+  const [direction, setDirection] = useState<'lent' | 'borrowed'>(initialDirection);
   const [name, setName] = useState('');
   const [amountInput, setAmountInput] = useState('');
   const [currency, setCurrency] = useState(defaultCurrency);
@@ -86,7 +87,7 @@ export default function LendingFormScreen() {
   const [hydratedId, setHydratedId] = useState<string | null>(null);
   const [initialSnapshot, setInitialSnapshot] = useState(() =>
     snapshotOf({
-      direction: 'lent',
+      direction: initialDirection,
       name: '',
       amountInput: '',
       currency: defaultCurrency,
