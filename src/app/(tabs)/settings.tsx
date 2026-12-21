@@ -8,11 +8,11 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Updates from 'expo-updates';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeProvider';
 import { useToast } from '@/contexts/ToastProvider';
+import { useUpdates } from '@/contexts/UpdateProvider';
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 import { useExpenses } from '@/hooks/useExpenses';
 import { CURRENCY_PICKER_OPTIONS, getCurrency } from '@/lib/currencies';
@@ -124,6 +124,7 @@ export default function SettingsScreen() {
   const router = useRouter();
   const { showToast } = useToast();
   const confirm = useConfirm();
+  const { checkForUpdates, downloadUpdate, restartToApply } = useUpdates();
 
   const { profile, user, profileLoading, profileError, refreshProfile, updateProfile, signOut } = useAuth();
   const { data: expenses = [] } = useExpenses();
@@ -220,27 +221,29 @@ export default function SettingsScreen() {
 
   const handleCheckUpdates = async () => {
     if (checkingUpdates) return;
-    if (!Updates.isEnabled) {
-      showToast('Updates are not available in this build.', 'info');
-      return;
-    }
     setCheckingUpdates(true);
     try {
-      const result = await Updates.checkForUpdateAsync();
-      if (result.isAvailable) {
-        await Updates.fetchUpdateAsync();
+      const result = await checkForUpdates();
+      if (result === 'available') {
+        const downloaded = await downloadUpdate();
+        if (!downloaded) {
+          showToast('Could not download the update. Please try again.', 'error');
+          return;
+        }
         const ok = await confirm({
           title: 'Update ready',
           message: 'A new version has been downloaded. Restart now to apply it?',
           confirmLabel: 'Restart',
           cancelLabel: 'Later',
         });
-        if (ok) await Updates.reloadAsync();
-      } else {
+        if (ok) await restartToApply();
+      } else if (result === 'latest') {
         showToast('You are on the latest version.', 'success');
+      } else if (result === 'unavailable') {
+        showToast('Updates are not available in this build.', 'info');
+      } else {
+        showToast('Could not check for updates. Please try again.', 'error');
       }
-    } catch (e) {
-      showToast(e instanceof Error ? e.message : 'Could not check for updates.', 'error');
     } finally {
       setCheckingUpdates(false);
     }

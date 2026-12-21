@@ -12,17 +12,17 @@ import {
   Manrope_800ExtraBold,
   useFonts,
 } from '@expo-google-fonts/manrope';
-import { Alert, LogBox, Platform, View } from 'react-native';
+import { LogBox, Platform, View } from 'react-native';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { SetupThemeProvider, ThemeProvider, useTheme } from '@/contexts/ThemeProvider';
 import { ToastProvider } from '@/contexts/ToastProvider';
+import { UpdateProvider } from '@/contexts/UpdateProvider';
 import { ConfirmProvider } from '@/components/ui/ConfirmProvider';
 import { AppText } from '@/components/ui/AppText';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { Button } from '@/components/ui/Button';
 import { SetupScreen } from '@/components/ui/SetupScreen';
 import { isSupabaseConfigured } from '@/lib/supabase';
-import * as Updates from 'expo-updates';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -99,41 +99,6 @@ function AppNavigator() {
   const { initializing, session, recoveryMode, profileError, profileLoading, profile } = useAuth();
   const segments = useSegments();
 
-  useEffect(() => {
-    if (Platform.OS === 'web') return;
-    if (!Updates.isEnabled) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const result = await Updates.checkForUpdateAsync();
-        if (cancelled || !result.isAvailable) return;
-        Alert.alert(
-          'Update available',
-          'A new version of My Spents is ready. Restart now to use it?',
-          [
-            { text: 'Later', style: 'cancel' },
-            {
-              text: 'Restart',
-              onPress: async () => {
-                try {
-                  await Updates.fetchUpdateAsync();
-                  await Updates.reloadAsync();
-                } catch (e) {
-                  console.warn('Update failed', e);
-                }
-              },
-            },
-          ],
-        );
-      } catch (e) {
-        // ignore update errors in dev/Expo Go
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   const rootSegment = (segments as string[])[0];
   const inAuthGroup = rootSegment === '(auth)';
   const onResetScreen = rootSegment === 'reset-password';
@@ -193,9 +158,11 @@ function ConfiguredApp() {
       <AuthProvider>
         <ThemeProvider>
           <ToastProvider>
-            <ConfirmProvider>
-              <AppNavigator />
-            </ConfirmProvider>
+            <UpdateProvider>
+              <ConfirmProvider>
+                <AppNavigator />
+              </ConfirmProvider>
+            </UpdateProvider>
           </ToastProvider>
         </ThemeProvider>
       </AuthProvider>

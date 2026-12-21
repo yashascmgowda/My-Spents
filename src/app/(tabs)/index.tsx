@@ -57,6 +57,7 @@ import { DonutChart } from '@/components/charts/DonutChart';
 import { MonthComparisonBars } from '@/components/charts/MonthComparisonBars';
 import { MonthlyBarChart } from '@/components/charts/MonthlyBarChart';
 import { TransactionRow } from '@/components/TransactionRow';
+import { UpdateBanner } from '@/components/UpdateBanner';
 
 function greetingForNow(): string {
   const hour = new Date().getHours();
@@ -304,6 +305,8 @@ export default function HomeScreen() {
             <Avatar name={profile?.full_name} size={44} />
           </Pressable>
         </View>
+
+        <UpdateBanner />
 
         {showInitialLoading ? (
           <LoadingView message="Loading your money…" compact />
