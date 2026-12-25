@@ -53,6 +53,9 @@ export function friendlyError(error: unknown, fallback = 'Something went wrong. 
     if (lower.includes('email address not authorized') || lower.includes('sending confirmation email')) {
       return 'We could not send the email right now. Please try again later.';
     }
+    if (lower.includes('provider is not enabled') || lower.includes('unsupported provider')) {
+      return 'Google login is not set up yet. Use email and password for now.';
+    }
   }
 
   // Database messages

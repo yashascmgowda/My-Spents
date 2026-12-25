@@ -14,7 +14,7 @@ import { FormErrorBanner, PasswordToggle } from '@/components/ui/FormBits';
 export default function LoginScreen() {
   const { colors } = useTheme();
   const router = useRouter();
-  const { signIn } = useAuth();
+  const { signIn, signInWithGoogle } = useAuth();
   const passwordRef = useRef<TextInputInstance>(null);
 
   const [email, setEmail] = useState('');
@@ -23,6 +23,7 @@ export default function LoginScreen() {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   const validate = () => {
     const next: { email?: string; password?: string } = {};
@@ -31,6 +32,19 @@ export default function LoginScreen() {
     if (!password) next.password = 'Password is required.';
     setErrors(next);
     return Object.keys(next).length === 0;
+  };
+
+  const handleGoogle = async () => {
+    setFormError(null);
+    if (googleLoading || submitting) return;
+    setGoogleLoading(true);
+    try {
+      await signInWithGoogle();
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : 'Could not start Google login. Please try again.');
+    } finally {
+      setGoogleLoading(false);
+    }
   };
 
   const handleSubmit = async () => {
@@ -72,6 +86,24 @@ export default function LoginScreen() {
       </View>
 
       <FormErrorBanner message={formError} />
+
+      <Button
+        label="Continue with Google"
+        onPress={() => void handleGoogle()}
+        variant="outline"
+        size="lg"
+        icon="logo-google"
+        loading={googleLoading}
+        disabled={googleLoading || submitting}
+      />
+
+      <View style={styles.dividerRow}>
+        <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
+        <AppText variant="caption" color={colors.textMuted}>
+          or log in with email
+        </AppText>
+        <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
+      </View>
 
       <Input
         label="Email address"
@@ -126,7 +158,14 @@ export default function LoginScreen() {
         </AppText>
       </Pressable>
 
-      <Button label="Log in" onPress={() => void handleSubmit()} loading={submitting} disabled={submitting} size="lg" icon="log-in-outline" />
+      <Button
+        label="Log in"
+        onPress={() => void handleSubmit()}
+        loading={submitting}
+        disabled={submitting || googleLoading}
+        size="lg"
+        icon="log-in-outline"
+      />
 
       <View style={[styles.secureNote, { backgroundColor: colors.surfaceMuted }]}>
         <Ionicons name="lock-closed-outline" size={14} color={colors.textMuted} />
@@ -150,6 +189,15 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     paddingVertical: 2,
     marginTop: -4,
+  },
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  dividerLine: {
+    flex: 1,
+    height: StyleSheet.hairlineWidth,
   },
   secureNote: {
     flexDirection: 'row',

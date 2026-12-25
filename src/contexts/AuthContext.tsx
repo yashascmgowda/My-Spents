@@ -38,6 +38,7 @@ interface AuthContextValue {
   recoveryMode: boolean;
   recoveryError: string | null;
   signIn: (email: string, password: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   signUp: (fullName: string, email: string, password: string) => Promise<SignUpResult>;
   signOut: () => Promise<void>;
   resendConfirmation: (email: string) => Promise<void>;
@@ -193,13 +194,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const looksLikeRecovery = linkType === 'recovery' || pendingForAny;
 
       if (errorDescription) {
-        const message = looksLikeRecovery
-          ? 'This reset link is invalid or has expired. Request a new link to continue.'
-          : 'This link is invalid or has expired. Please request a new one.';
-        setRecoveryError(message);
-        setRecoveryMode(false);
-        void clearPendingRecovery();
-        router.replace('/reset-password');
+        if (looksLikeRecovery) {
+          setRecoveryError('This reset link is invalid or has expired. Request a new link to continue.');
+          setRecoveryMode(false);
+          void clearPendingRecovery();
+          router.replace('/reset-password');
+        } else {
+          // For example, the user closed the Google login page. Stay on the login screen.
+          logError('authLink', errorDescription);
+        }
         return;
       }
 
@@ -308,6 +311,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
     if (error) throw new Error(friendlyError(error, 'Could not log you in. Please try again.'));
     await clearPendingRecovery();
+  }, []);
+
+  const signInWithGoogle = useCallback(async () => {
+    const isWeb = Platform.OS === 'web';
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: getRedirectUrl(''),
+        skipBrowserRedirect: !isWeb,
+        queryParams: { prompt: 'select_account' },
+      },
+    });
+    if (error) {
+      throw new Error(friendlyError(error, 'Could not start Google login. Please try again.'));
+    }
+    if (!isWeb) {
+      if (!data?.url) throw new Error('Could not start Google login. Please try again.');
+      try {
+        await Linking.openURL(data.url);
+      } catch (openError) {
+        logError('openGoogleLogin', openError);
+        throw new Error('Could not open the browser for Google login. Please try again.');
+      }
+      // The browser returns to the app with a link. The link handler above finishes the login.
+    }
+    // On web, the page goes to Google and returns to the app with a session.
   }, []);
 
   const signUp = useCallback(async (fullName: string, email: string, password: string) => {
@@ -421,6 +450,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       recoveryMode,
       recoveryError,
       signIn,
+      signInWithGoogle,
       signUp,
       signOut,
       resendConfirmation,
@@ -439,6 +469,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       recoveryMode,
       recoveryError,
       signIn,
+      signInWithGoogle,
       signUp,
       signOut,
       resendConfirmation,

@@ -10,7 +10,7 @@ The default theme is light: lavender-white background (`#F8F7FC`), white cards, 
 
 ## Features
 
-- **Accounts:** welcome, register, login, logout, forgot password, and password reset. Sessions persist in SecureStore on Android/iOS (AsyncStorage on web).
+- **Accounts:** welcome, register, login (email and password, or Google), logout, forgot password, and password reset. Sessions persist in SecureStore on Android/iOS (AsyncStorage on web).
 - **Home dashboard:** monthly spending, today's spending, transaction count, average daily spend, previous month, difference and trend, recent transactions, quick actions, and four charts (monthly trend, daily trend, category donut, month comparison). All values react to added, edited or deleted records.
 - **Add / edit expense:** name, amount, category (with icons), date, currency, payment method and notes. Validation blocks empty, zero, negative, malformed and too-large values. Delete asks for confirmation.
 - **Transactions:** search by name, filter by category, date range, payment method and currency, sort newest/oldest/highest/lowest, group by day or month, and see totals per day, month and filter. Multi-currency totals stay separate.
@@ -66,6 +66,22 @@ EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your_key
 ```
 
 6. Restart Expo after changing `.env`.
+
+### Google login (optional)
+
+The login page has a **Continue with Google** button. It needs a Google OAuth client and one setting in Supabase:
+
+1. Open [Google Cloud Console](https://console.cloud.google.com/) → **APIs & Services → OAuth consent screen**. Choose **External**, set the app name to My Spents, and add your email. Add your own account under **Test users** while the app is in testing.
+2. Go to **Credentials → Create credentials → OAuth client ID**. Choose **Web application**. Add these values:
+   - **Authorized JavaScript origins:** `https://my-spents.expo.app` and `http://localhost:8081` (and your own web URL, if different).
+   - **Authorized redirect URI:** `https://<your-project-ref>.supabase.co/auth/v1/callback` (for this project: `https://bpcteygbvqhjtrmljwvh.supabase.co/auth/v1/callback`).
+3. Copy the **Client ID** and **Client secret**.
+4. In Supabase Dashboard → **Authentication → Providers → Google**, turn on **Enable sign in with Google**, paste the Client ID and Client secret, and save.
+5. In **Authentication → URL Configuration → Redirect URLs**, make sure these are listed:
+   - `https://my-spents.expo.app` (web)
+   - `myspents://**` (installed Android/iOS app; this also covers `myspents://reset-password` and email links)
+
+Google login opens the Google account picker in the browser. On a phone, the browser then returns to the app and the session starts. A new Google user gets an empty account with the default categories, like a normal signup.
 
 ### Password reset on a phone
 
