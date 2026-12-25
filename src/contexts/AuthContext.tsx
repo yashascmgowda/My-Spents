@@ -322,49 +322,53 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const isWeb = Platform.OS === 'web';
 
     // Native Android/iOS: use the native Google Sign-In SDK and sign in to Supabase
-    // with the ID token (no browser, no Supabase URL on the account picker).
+    // with the ID token. This shows Google's own account picker, so no Supabase
+    // URL is shown. Never fall back to the browser OAuth flow here, because that
+    // flow shows the Supabase link the user does not want.
     if (!isWeb) {
       const webClientId = (process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '').trim();
-      if (webClientId && NativeGoogleSignIn) {
-        const { GoogleSignin, isSuccessResponse, isErrorWithCode, statusCodes } = NativeGoogleSignIn;
+      if (!webClientId || !NativeGoogleSignIn) {
+        throw new Error(
+          'Google sign-in is not available in this build. Please install the latest app update and try again.',
+        );
+      }
+      const { GoogleSignin, isSuccessResponse, isErrorWithCode, statusCodes } = NativeGoogleSignIn;
+      try {
+        GoogleSignin.configure({ webClientId });
+        await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+        // Clear Google's cached account so the account picker is shown every time.
+        // Without this, Google auto-selects the previously used account.
         try {
-          GoogleSignin.configure({ webClientId });
-          await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
-          // Clear Google's cached account so the account picker is shown every time.
-          // Without this, Google auto-selects the previously used account.
-          try {
-            await GoogleSignin.signOut();
-          } catch {
-            // Ignore: there may be no cached Google session to clear.
-          }
-          const response = await GoogleSignin.signIn();
-          if (response?.type === 'cancelled') {
-            // User closed the picker. Do nothing, no error.
-            return;
-          }
-          if (!isSuccessResponse(response)) {
-            throw new Error('Google sign-in did not complete. Please try again.');
-          }
-          const idToken = response?.data?.idToken;
-          if (!idToken) {
-            throw new Error('Could not get a Google ID token. Please try again.');
-          }
-          const { error } = await supabase.auth.signInWithIdToken({
-            provider: 'google',
-            token: idToken,
-          });
-          if (error) {
-            throw new Error(friendlyError(error, 'Could not sign in with Google. Please try again.'));
-          }
+          await GoogleSignin.signOut();
+        } catch {
+          // Ignore: there may be no cached Google session to clear.
+        }
+        const response = await GoogleSignin.signIn();
+        if (response?.type === 'cancelled') {
+          // User closed the picker. Do nothing, no error.
           return;
-        } catch (error: any) {
-          if (isErrorWithCode?.(error) && error?.code === statusCodes?.SIGN_IN_CANCELLED) {
-            return;
-          }
+        }
+        if (!isSuccessResponse(response)) {
+          throw new Error('Google sign-in did not complete. Please try again.');
+        }
+        const idToken = response?.data?.idToken;
+        if (!idToken) {
+          throw new Error('Could not get a Google ID token. Please try again.');
+        }
+        const { error } = await supabase.auth.signInWithIdToken({
+          provider: 'google',
+          token: idToken,
+        });
+        if (error) {
           throw new Error(friendlyError(error, 'Could not sign in with Google. Please try again.'));
         }
+        return;
+      } catch (error: any) {
+        if (isErrorWithCode?.(error) && error?.code === statusCodes?.SIGN_IN_CANCELLED) {
+          return;
+        }
+        throw new Error(friendlyError(error, 'Could not sign in with Google. Please try again.'));
       }
-      // Fall back to the browser OAuth flow when the native client ID is not configured.
     }
 
     const { data, error } = await supabase.auth.signInWithOAuth({

@@ -42,8 +42,7 @@
           "resizeMode": "contain",
           "backgroundColor": "#F8F7FC"
         }
-      ],
-      "@react-native-google-signin/google-signin"
+      ]
     ],
     "updates": {
       "url": "https://u.expo.dev/7792b69e-f146-4960-b918-11537ec1346e",
