@@ -7,7 +7,7 @@ export const LATEST_ANDROID_VERSION_CODE = 5;
 
 // Direct link to the latest APK. The in-app installer opens this link.
 export const LATEST_APK_URL =
-  'https://expo.dev/artifacts/eas/jSrkZbRZRvCr44Dsyk3uKp4bg88tJOje_ZKr9uObA2o.apk';
+  'https://expo.dev/artifacts/eas/Z1Iant9NMobi-QlehFXxu5uJyf9TnTyn2KBFsvg24fM.apk';
 
 interface ApplicationNativeModule {
   nativeBuildVersion?: string | null;
