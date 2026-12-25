@@ -10,6 +10,7 @@ import React, {
 } from 'react';
 import { Platform } from 'react-native';
 import * as Updates from 'expo-updates';
+import { isAndroidAppUpdateAvailable, openAppUpdateDownload } from '@/lib/appUpdate';
 
 export type UpdateStatus =
   | 'idle'
@@ -28,9 +29,12 @@ interface UpdateContextValue {
   message: string | null;
   lastCheckedAt: Date | null;
   bannerVisible: boolean;
+  appUpdateAvailable: boolean;
+  appUpdateBannerVisible: boolean;
   checkForUpdates: () => Promise<UpdateCheckResult>;
   downloadUpdate: () => Promise<boolean>;
   restartToApply: () => Promise<void>;
+  openAppUpdate: () => Promise<boolean>;
   dismissBanner: () => void;
 }
 
@@ -45,7 +49,9 @@ export function UpdateProvider({ children }: { children: ReactNode }) {
   const [message, setMessage] = useState<string | null>(null);
   const [lastCheckedAt, setLastCheckedAt] = useState<Date | null>(null);
   const [bannerVisible, setBannerVisible] = useState(false);
+  const [appUpdateDismissed, setAppUpdateDismissed] = useState(false);
   const busyRef = useRef(false);
+  const appUpdateAvailable = useMemo(() => isAndroidAppUpdateAvailable(), []);
 
   const checkForUpdates = useCallback(async (): Promise<UpdateCheckResult> => {
     if (busyRef.current) return 'latest';
@@ -114,8 +120,13 @@ export function UpdateProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const openAppUpdate = useCallback(async (): Promise<boolean> => {
+    return openAppUpdateDownload();
+  }, []);
+
   const dismissBanner = useCallback(() => {
     setBannerVisible(false);
+    setAppUpdateDismissed(true);
   }, []);
 
   // Check once when the app opens. The banner shows only if an update is pending.
@@ -129,12 +140,27 @@ export function UpdateProvider({ children }: { children: ReactNode }) {
       message,
       lastCheckedAt,
       bannerVisible,
+      appUpdateAvailable,
+      appUpdateBannerVisible: appUpdateAvailable && !appUpdateDismissed,
       checkForUpdates,
       downloadUpdate,
       restartToApply,
+      openAppUpdate,
       dismissBanner,
     }),
-    [status, message, lastCheckedAt, bannerVisible, checkForUpdates, downloadUpdate, restartToApply, dismissBanner],
+    [
+      status,
+      message,
+      lastCheckedAt,
+      bannerVisible,
+      appUpdateAvailable,
+      appUpdateDismissed,
+      checkForUpdates,
+      downloadUpdate,
+      restartToApply,
+      openAppUpdate,
+      dismissBanner,
+    ],
   );
 
   return <UpdateContext.Provider value={value}>{children}</UpdateContext.Provider>;

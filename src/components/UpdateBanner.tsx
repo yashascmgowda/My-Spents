@@ -17,10 +17,47 @@ export function UpdateBanner() {
     status,
     message,
     bannerVisible,
+    appUpdateBannerVisible,
     downloadUpdate,
     restartToApply,
+    openAppUpdate,
     dismissBanner,
   } = useUpdates();
+
+  if (appUpdateBannerVisible) {
+    return (
+      <View style={[styles.wrapper, { backgroundColor: colors.primarySoft }]}>
+        <View style={styles.topRow}>
+          <Ionicons name="phone-portrait-outline" size={20} color={colors.primaryDark} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <AppText variant="title" color={colors.primaryDark} numberOfLines={1}>
+              App update available
+            </AppText>
+            <AppText variant="caption" color={colors.textSecondary} style={{ marginTop: 2, lineHeight: 17 }}>
+              Install the new app version once to get the new logo on your phone.
+            </AppText>
+          </View>
+          <Pressable
+            onPress={dismissBanner}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Close update notice"
+          >
+            <Ionicons name="close" size={18} color={colors.textMuted} />
+          </Pressable>
+        </View>
+
+        <Button
+          label="Install update"
+          icon="download-outline"
+          size="sm"
+          variant="secondary"
+          onPress={() => void openAppUpdate()}
+          style={{ marginTop: 10 }}
+        />
+      </View>
+    );
+  }
 
   if (!bannerVisible || !(VISIBLE_STATUSES as readonly string[]).includes(status)) return null;
 

@@ -124,7 +124,7 @@ export default function SettingsScreen() {
   const router = useRouter();
   const { showToast } = useToast();
   const confirm = useConfirm();
-  const { checkForUpdates, downloadUpdate, restartToApply } = useUpdates();
+  const { checkForUpdates, downloadUpdate, restartToApply, appUpdateAvailable, openAppUpdate } = useUpdates();
 
   const { profile, user, profileLoading, profileError, refreshProfile, updateProfile, signOut } = useAuth();
   const { data: expenses = [] } = useExpenses();
@@ -221,6 +221,23 @@ export default function SettingsScreen() {
 
   const handleCheckUpdates = async () => {
     if (checkingUpdates) return;
+    if (appUpdateAvailable) {
+      const ok = await confirm({
+        title: 'New app version ready',
+        message:
+          'Install the new app file once. The new logo shows on your phone after the install. Your data stays safe.',
+        confirmLabel: 'Download',
+        cancelLabel: 'Later',
+      });
+      if (!ok) return;
+      const opened = await openAppUpdate();
+      if (opened) {
+        showToast('Download opened. Open the file to install the update.', 'info');
+      } else {
+        showToast('Could not open the download. Please try again.', 'error');
+      }
+      return;
+    }
     setCheckingUpdates(true);
     try {
       const result = await checkForUpdates();
@@ -526,7 +543,11 @@ export default function SettingsScreen() {
           <SettingsRow
             icon="refresh-outline"
             label="Check for updates"
-            subtitle="Download the latest version without reinstalling"
+            subtitle={
+              appUpdateAvailable
+                ? 'New app version with the new logo is ready. Install it once.'
+                : 'Download the latest version without reinstalling'
+            }
             onPress={() => void handleCheckUpdates()}
             disabled={checkingUpdates}
             right={checkingUpdates ? <ActivityIndicator size="small" color={colors.primary} /> : undefined}

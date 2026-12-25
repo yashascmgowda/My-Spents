@@ -3,9 +3,9 @@ import { Linking, Platform, View } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { useTheme } from '@/contexts/ThemeProvider';
+import { LATEST_APK_URL } from '@/lib/appUpdate';
 
-const APK_URL =
-  'https://expo.dev/artifacts/eas/sHt--vYyZhqBmALmd9idFRmJQkqLnPMhbGO9gmVE5o0.apk';
+const APK_URL = LATEST_APK_URL;
 
 export default function DownloadScreen() {
   const { colors } = useTheme();
