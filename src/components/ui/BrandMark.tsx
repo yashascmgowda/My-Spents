@@ -1,11 +1,12 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '@/contexts/ThemeProvider';
 import { hexToRgba } from '@/lib/color';
 import { initialsFromName } from '@/lib/format';
 import { AppText } from './AppText';
+
+const LOGO = require('../../../assets/icon.png');
 
 interface BrandMarkProps {
   size?: number;
@@ -14,22 +15,9 @@ interface BrandMarkProps {
 export function BrandMark({ size = 44 }: BrandMarkProps) {
   const { colors } = useTheme();
   return (
-    <LinearGradient
-      colors={[colors.primary, colors.secondary]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={[
-        styles.brand,
-        {
-          width: size,
-          height: size,
-          borderRadius: size * 0.3,
-          shadowColor: colors.primary,
-        },
-      ]}
-    >
-      <Ionicons name="wallet" size={size * 0.5} color="#FFFFFF" />
-    </LinearGradient>
+    <View style={[styles.brand, { width: size, height: size, borderRadius: size * 0.28, shadowColor: colors.primary }]}>
+      <Image source={LOGO} style={{ width: size, height: size, borderRadius: size * 0.28 }} resizeMode="cover" />
+    </View>
   );
 }
 

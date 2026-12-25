@@ -1,12 +1,14 @@
 import React, { useMemo } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { format } from 'date-fns';
 import { useTheme } from '@/contexts/ThemeProvider';
 import { useUpdates } from '@/contexts/UpdateProvider';
 import type { ThemeColors } from '@/theme/themes';
 import { AppText } from './ui/AppText';
 import { Button } from './ui/Button';
+
+// The home banner appears only when an update is pending or was already found.
+const VISIBLE_STATUSES = ['available', 'downloading', 'ready', 'error'] as const;
 
 export function UpdateBanner() {
   const { colors } = useTheme();
@@ -14,37 +16,31 @@ export function UpdateBanner() {
   const {
     status,
     message,
-    lastCheckedAt,
     bannerVisible,
-    checkForUpdates,
     downloadUpdate,
     restartToApply,
     dismissBanner,
   } = useUpdates();
 
-  if (!bannerVisible || status === 'idle' || status === 'unavailable') return null;
+  if (!bannerVisible || !(VISIBLE_STATUSES as readonly string[]).includes(status)) return null;
 
   const tone =
     status === 'error'
       ? { bg: colors.dangerSoft, fg: colors.danger, icon: 'alert-circle-outline' as const }
       : status === 'available'
         ? { bg: colors.primarySoft, fg: colors.primaryDark, icon: 'cloud-download-outline' as const }
-        : status === 'ready' || status === 'latest'
+        : status === 'ready'
           ? { bg: colors.successSoft, fg: colors.success, icon: 'checkmark-circle-outline' as const }
           : { bg: colors.surfaceMuted, fg: colors.textSecondary, icon: 'sync-outline' as const };
 
   const title =
-    status === 'checking'
-      ? 'Checking for updates…'
-      : status === 'available'
-        ? 'Update available'
-        : status === 'downloading'
-          ? 'Downloading update…'
-          : status === 'ready'
-            ? 'Update ready'
-            : status === 'latest'
-              ? 'You are up to date'
-              : 'Update check failed';
+    status === 'available'
+      ? 'Update available'
+      : status === 'downloading'
+        ? 'Downloading update…'
+        : status === 'ready'
+          ? 'Update ready'
+          : 'Could not download the update';
 
   const canDismiss = status !== 'downloading' && status !== 'ready';
 
@@ -61,13 +57,8 @@ export function UpdateBanner() {
               {message}
             </AppText>
           ) : null}
-          {lastCheckedAt ? (
-            <AppText variant="caption" color={colors.textMuted} style={{ marginTop: 2 }}>
-              Last checked at {format(lastCheckedAt, 'HH:mm')}
-            </AppText>
-          ) : null}
         </View>
-        {status === 'checking' || status === 'downloading' ? (
+        {status === 'downloading' ? (
           <ActivityIndicator size="small" color={tone.fg} />
         ) : null}
         {canDismiss ? (
@@ -109,19 +100,8 @@ export function UpdateBanner() {
           icon="refresh-outline"
           size="sm"
           variant="secondary"
-          onPress={() => void checkForUpdates()}
+          onPress={() => void downloadUpdate()}
           style={{ marginTop: 10 }}
-        />
-      ) : null}
-
-      {status === 'latest' ? (
-        <Button
-          label="Check again"
-          icon="refresh-outline"
-          size="sm"
-          variant="ghost"
-          onPress={() => void checkForUpdates()}
-          style={{ marginTop: 6 }}
         />
       ) : null}
     </View>
