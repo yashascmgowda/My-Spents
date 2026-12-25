@@ -71,13 +71,22 @@ EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your_key
 
 The login page has a **Continue with Google** button. It needs a Google OAuth client and one setting in Supabase:
 
-1. Open [Google Cloud Console](https://console.cloud.google.com/) → **APIs & Services → OAuth consent screen**. Choose **External**, set the app name to My Spents, and add your email. Add your own account under **Test users** while the app is in testing.
-2. Go to **Credentials → Create credentials → OAuth client ID**. Choose **Web application**. Add these values:
+1. Open [Google Cloud Console](https://console.cloud.google.com/) → **APIs & Services → OAuth consent screen**. Choose **External**. Fill it in so Google shows **My Spents** instead of the Supabase project URL:
+   - **App name:** My Spents (this replaces the `bpcteygbvqhjtrmljwvh.supabase.co` text on the account picker).
+   - **User support email:** your email.
+   - **App logo:** a square PNG, at least 120×120 px (use the green wallet logo).
+   - **Application home page:** `https://my-spents.expo.app` (or your own site).
+   - **Privacy policy link** and **Terms of service link:** your pages (or the app's privacy page).
+   - **Authorized domains:** add the domain you verified (see below) and save.
+   - Add your own account under **Test users** while the app is in testing.
+2. Verify your domain with Google first (free): open [Google Search Console](https://search.google.com/search-console), add your site as a URL-prefix property, verify it (HTML file or DNS), then add the same domain to **Authorized domains** above. Until the domain is verified, Google keeps showing the Supabase URL.
+3. Publish the app: on the consent screen, click **Publish App** so the branding is visible to everyone, not just test users.
+4. Go to **Credentials → Create credentials → OAuth client ID**. Choose **Web application**. Add these values:
    - **Authorized JavaScript origins:** `https://my-spents.expo.app` and `http://localhost:8081` (and your own web URL, if different).
    - **Authorized redirect URI:** `https://<your-project-ref>.supabase.co/auth/v1/callback` (for this project: `https://bpcteygbvqhjtrmljwvh.supabase.co/auth/v1/callback`).
-3. Copy the **Client ID** and **Client secret**.
-4. In Supabase Dashboard → **Authentication → Providers → Google**, turn on **Enable sign in with Google**, paste the Client ID and Client secret, and save.
-5. In **Authentication → URL Configuration → Redirect URLs**, make sure these are listed:
+5. Copy the **Client ID** and **Client secret**.
+6. In Supabase Dashboard → **Authentication → Providers → Google**, turn on **Enable sign in with Google**, paste the Client ID and Client secret, and save.
+7. In **Authentication → URL Configuration → Redirect URLs**, make sure these are listed:
    - `https://my-spents.expo.app` (web)
    - `myspents://**` (installed Android/iOS app; this also covers `myspents://reset-password` and email links)
 
