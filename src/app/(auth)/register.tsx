@@ -16,9 +16,10 @@ import { FormErrorBanner, PasswordToggle } from '@/components/ui/FormBits';
 export default function RegisterScreen() {
   const { colors } = useTheme();
   const router = useRouter();
-  const { signUp, resendConfirmation } = useAuth();
+  const { signUp, signInWithGoogle, resendConfirmation } = useAuth();
   const { showToast } = useToast();
 
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -45,6 +46,19 @@ export default function RegisterScreen() {
     else if (confirmPassword !== password) next.confirmPassword = 'Passwords do not match.';
     setErrors(next);
     return Object.keys(next).length === 0;
+  };
+
+  const handleGoogle = async () => {
+    setFormError(null);
+    if (googleLoading || submitting) return;
+    setGoogleLoading(true);
+    try {
+      await signInWithGoogle();
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : 'Could not start Google sign up. Please try again.');
+    } finally {
+      setGoogleLoading(false);
+    }
   };
 
   const handleSubmit = async () => {
@@ -153,6 +167,24 @@ export default function RegisterScreen() {
 
       <FormErrorBanner message={formError} />
 
+      <Button
+        label="Continue with Google"
+        onPress={() => void handleGoogle()}
+        variant="outline"
+        size="lg"
+        icon="logo-google"
+        loading={googleLoading}
+        disabled={googleLoading || submitting}
+      />
+
+      <View style={styles.dividerRow}>
+        <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
+        <AppText variant="caption" color={colors.textMuted}>
+          or create with email
+        </AppText>
+        <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
+      </View>
+
       <Input
         label="Full name"
         required
@@ -238,7 +270,7 @@ export default function RegisterScreen() {
         label="Create my account"
         onPress={() => void handleSubmit()}
         loading={submitting}
-        disabled={submitting}
+        disabled={submitting || googleLoading}
         size="lg"
         icon="checkmark-circle-outline"
       />
@@ -267,6 +299,15 @@ function PasswordRule({ ok, label }: { ok: boolean; label: string }) {
 }
 
 const styles = StyleSheet.create({
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  dividerLine: {
+    flex: 1,
+    height: StyleSheet.hairlineWidth,
+  },
   footerRow: {
     flexDirection: 'row',
     alignItems: 'center',
