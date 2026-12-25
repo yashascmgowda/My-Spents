@@ -29,6 +29,7 @@ import { Input } from '@/components/ui/Input';
 import { ErrorView, LoadingView, Screen, ScreenHeader } from '@/components/ui/Screen';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { StatusPill } from '@/components/ui/StatusPill';
+import { AppTabBar } from '@/components/navigation/AppTabBar';
 
 type LendingTab = 'all' | 'pending' | 'completed';
 
@@ -185,7 +186,7 @@ export default function LendingListScreen() {
   };
 
   return (
-    <Screen edges={['top', 'bottom']}>
+    <Screen edges={['top']}>
       <ScreenHeader
         title="Lent & Received"
         subtitle="Money you lend stays separate from expenses"
@@ -427,6 +428,7 @@ export default function LendingListScreen() {
           )}
         </ScrollView>
       )}
+      <AppTabBar />
     </Screen>
   );
 }

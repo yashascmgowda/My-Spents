@@ -14,7 +14,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeProvider';
 import { useExpenses } from '@/hooks/useExpenses';
 import { useCategories } from '@/hooks/useCategories';
-import { useLendingRecords, useRepayments } from '@/hooks/useLending';
 import {
   buildDailyTrend,
   buildMonthlyTrend,
@@ -35,19 +34,11 @@ import {
   monthBounds,
   todayISO,
 } from '@/lib/dates';
-import {
-  firstNameFromName,
-  formatCurrency,
-  formatCurrencyTotals,
-  formatNumber,
-} from '@/lib/format';
-import { summarizeLending, summarizeLendingByCurrency } from '@/lib/lending';
+import { formatCurrency, formatNumber, firstNameFromName } from '@/lib/format';
 import type { ThemeColors } from '@/theme/themes';
 import { AppText } from '@/components/ui/AppText';
 import { Avatar, Divider, SectionHeader } from '@/components/ui/BrandMark';
-import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { IconBadge } from '@/components/ui/IconBadge';
 import { ErrorView, LoadingView, Screen } from '@/components/ui/Screen';
@@ -103,19 +94,8 @@ export default function HomeScreen() {
   const {
     data: categories = [],
   } = useCategories();
-  const {
-    data: lending = [],
-    isError: lendingError,
-    refetch: refetchLending,
-  } = useLendingRecords();
-  const {
-    data: repayments = [],
-    isError: repaymentsError,
-    refetch: refetchRepayments,
-  } = useRepayments();
 
   const [refreshing, setRefreshing] = useState(false);
-  const [friendsView, setFriendsView] = useState<'lent' | 'borrowed'>('lent');
 
   const nowISO = todayISO();
   const monthKey = currentMonthKey(nowISO);
@@ -154,33 +134,14 @@ export default function HomeScreen() {
     );
   }, [expenses, defaultCurrency, monthKey]);
 
-  const lentRecords = useMemo(() => lending.filter((record) => (record.direction || 'lent') === 'lent'), [lending]);
-  const borrowedRecords = useMemo(() => lending.filter((record) => (record.direction || 'lent') === 'borrowed'), [lending]);
-  const lendingSummary = useMemo(
-    () => summarizeLending(lentRecords, repayments, defaultCurrency),
-    [lentRecords, repayments, defaultCurrency],
-  );
-  const borrowedSummary = useMemo(
-    () => summarizeLending(borrowedRecords, repayments, defaultCurrency),
-    [borrowedRecords, repayments, defaultCurrency],
-  );
-  const hasBorrowed = borrowedSummary.totalCount > 0;
-  const otherLendingSummaries = useMemo(
-    () =>
-      summarizeLendingByCurrency(lending, repayments, [defaultCurrency]).filter(
-        (item) => item.currency !== defaultCurrency && item.totalCount > 0,
-      ),
-    [lending, repayments, defaultCurrency],
-  );
-
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      await Promise.all([refetchExpenses(), refetchLending(), refetchRepayments()]);
+      await refetchExpenses();
     } finally {
       setRefreshing(false);
     }
-  }, [refetchExpenses, refetchLending, refetchRepayments]);
+  }, [refetchExpenses]);
 
   const openExpenseForm = (id?: string) => {
     if (id) router.push(`/expense-form?id=${id}` as never);
@@ -256,13 +217,6 @@ export default function HomeScreen() {
       color: '#0D9488',
       onPress: () => router.push('/(tabs)/analytics'),
       accessibilityLabel: 'View analytics',
-    },
-    {
-      label: 'Lent & received',
-      icon: 'people-outline',
-      color: '#F97316',
-      onPress: () => router.push('/lending'),
-      accessibilityLabel: 'Track money lent and received',
     },
   ];
 
@@ -560,122 +514,6 @@ export default function HomeScreen() {
               )}
             </Card>
 
-            {/* Friends money (lent or received) */}
-            <Card style={{ marginTop: 14 }}>
-              <SectionHeader
-                title="Friends money"
-                actionLabel="Open"
-                onAction={() => router.push(friendsView === 'borrowed' ? '/lending?direction=borrowed' : '/lending')}
-              />
-              <View style={{ marginBottom: 10 }}>
-                <SegmentedControl<'lent' | 'borrowed'>
-                  options={[
-                    { label: 'Lent', value: 'lent' },
-                    { label: 'Received', value: 'borrowed' },
-                  ]}
-                  value={friendsView}
-                  onChange={setFriendsView}
-                />
-              </View>
-              {lendingError || repaymentsError ? (
-                <ErrorView
-                  compact
-                  title="Lending summary unavailable"
-                  message="Could not load your lending records. Pull down to refresh or try again."
-                  onRetry={() => void refetchLending()}
-                />
-              ) : friendsView === 'lent' ? (
-                <>
-                  <View style={styles.lendingGrid}>
-                    <View style={[styles.lendingTile, { backgroundColor: colors.surfaceMuted }]}>
-                      <AppText variant="caption" color={colors.textSecondary}>Total lent</AppText>
-                      <AppText variant="title" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ marginTop: 2 }}>
-                        {formatCurrency(lendingSummary.totalLent, defaultCurrency)}
-                      </AppText>
-                    </View>
-                    <View style={[styles.lendingTile, { backgroundColor: colors.surfaceMuted }]}>
-                      <AppText variant="caption" color={colors.textSecondary}>Money received</AppText>
-                      <AppText variant="title" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ marginTop: 2 }}>
-                        {formatCurrency(lendingSummary.totalReceived, defaultCurrency)}
-                      </AppText>
-                    </View>
-                    <View style={[styles.lendingTile, { backgroundColor: colors.primarySoft }]}>
-                      <AppText variant="caption" color={colors.primaryDark}>Outstanding</AppText>
-                      <AppText variant="title" color={colors.primaryDark} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ marginTop: 2 }}>
-                        {formatCurrency(lendingSummary.outstanding, defaultCurrency)}
-                      </AppText>
-                    </View>
-                    <View style={[styles.lendingTile, { backgroundColor: colors.surfaceMuted }]}>
-                      <AppText variant="caption" color={colors.textSecondary}>Fully repaid</AppText>
-                      <AppText variant="title" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ marginTop: 2 }}>
-                        {formatCurrency(lendingSummary.totalRepaidCompleted, defaultCurrency)}
-                      </AppText>
-                    </View>
-                  </View>
-                  {otherLendingSummaries.length > 0 ? (
-                    <AppText variant="caption" color={colors.textSecondary} style={{ marginTop: 10 }}>
-                      Other currencies: {formatCurrencyTotals(otherLendingSummaries.map((s) => ({ currency: s.currency, total: s.outstanding }))) || 'none'} outstanding.
-                    </AppText>
-                  ) : null}
-                  <AppText variant="caption" color={colors.textMuted} style={{ marginTop: 8, lineHeight: 17 }}>
-                    Kept separate from expenses. Money received counts all repayments; fully repaid counts closed loans.
-                  </AppText>
-                  {lentRecords.length === 0 ? (
-                    <Button
-                      label="Add lending record"
-                      onPress={() => router.push('/lending/form')}
-                      variant="secondary"
-                      size="sm"
-                      icon="add"
-                      style={{ marginTop: 12 }}
-                    />
-                  ) : null}
-                </>
-              ) : (
-                <>
-                  <View style={styles.lendingGrid}>
-                    <View style={[styles.lendingTile, { backgroundColor: colors.surfaceMuted }]}>
-                      <AppText variant="caption" color={colors.textSecondary}>Total received</AppText>
-                      <AppText variant="title" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ marginTop: 2 }}>
-                        {formatCurrency(borrowedSummary.totalLent, defaultCurrency)}
-                      </AppText>
-                    </View>
-                    <View style={[styles.lendingTile, { backgroundColor: colors.surfaceMuted }]}>
-                      <AppText variant="caption" color={colors.textSecondary}>Paid back</AppText>
-                      <AppText variant="title" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ marginTop: 2 }}>
-                        {formatCurrency(borrowedSummary.totalReceived, defaultCurrency)}
-                      </AppText>
-                    </View>
-                    <View style={[styles.lendingTile, { backgroundColor: colors.warningSoft }]}>
-                      <AppText variant="caption" color="#B45309">Still owed</AppText>
-                      <AppText variant="title" color="#B45309" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ marginTop: 2 }}>
-                        {formatCurrency(borrowedSummary.outstanding, defaultCurrency)}
-                      </AppText>
-                    </View>
-                    <View style={[styles.lendingTile, { backgroundColor: colors.surfaceMuted }]}>
-                      <AppText variant="caption" color={colors.textSecondary}>Fully paid</AppText>
-                      <AppText variant="title" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ marginTop: 2 }}>
-                        {formatCurrency(borrowedSummary.totalRepaidCompleted, defaultCurrency)}
-                      </AppText>
-                    </View>
-                  </View>
-                  <AppText variant="caption" color={colors.textMuted} style={{ marginTop: 8, lineHeight: 17 }}>
-                    Kept separate from expenses and from money you lent. Repayments are money you paid back.
-                  </AppText>
-                  {borrowedRecords.length === 0 ? (
-                    <Button
-                      label="Add borrowed record"
-                      onPress={() => router.push('/lending/form?direction=borrowed' as never)}
-                      variant="secondary"
-                      size="sm"
-                      icon="add"
-                      style={{ marginTop: 12 }}
-                    />
-                  ) : null}
-                </>
-              )}
-            </Card>
-
             <AppText variant="caption" color={colors.textMuted} center style={{ marginTop: 20 }}>
               My Spents · Track. Understand. Save.
             </AppText>
@@ -814,19 +652,6 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       gap: 8,
       marginBottom: 12,
-    },
-    lendingGrid: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      justifyContent: 'space-between',
-      rowGap: 8,
-    },
-    lendingTile: {
-      width: '48.5%',
-      borderRadius: 14,
-      paddingHorizontal: 12,
-      paddingVertical: 10,
-      minHeight: 62,
     },
   });
 }
