@@ -330,6 +330,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         try {
           GoogleSignin.configure({ webClientId });
           await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+          // Clear Google's cached account so the account picker is shown every time.
+          // Without this, Google auto-selects the previously used account.
+          try {
+            await GoogleSignin.signOut();
+          } catch {
+            // Ignore: there may be no cached Google session to clear.
+          }
           const response = await GoogleSignin.signIn();
           if (response?.type === 'cancelled') {
             // User closed the picker. Do nothing, no error.
@@ -456,6 +463,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    // Clear Google's cached account on native so the next login shows the picker.
+    if (Platform.OS !== 'web' && NativeGoogleSignIn) {
+      try {
+        await NativeGoogleSignIn.GoogleSignin.signOut();
+      } catch {
+        // Ignore: Google may not have a cached session.
+      }
+    }
     let remoteSignOutFailed = false;
     try {
       const { error } = await supabase.auth.signOut();
