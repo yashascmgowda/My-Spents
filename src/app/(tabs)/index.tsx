@@ -1,15 +1,18 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AppState,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
   View,
+  type ScrollViewInstance,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { format } from 'date-fns';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeProvider';
 import { useExpenses } from '@/hooks/useExpenses';
@@ -96,13 +99,48 @@ export default function HomeScreen() {
   } = useCategories();
 
   const [refreshing, setRefreshing] = useState(false);
+  const [resumeTick, setResumeTick] = useState(0);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+
+  const scrollHomeToTop = useCallback(() => {
+    requestAnimationFrame(() => {
+      scrollRef.current?.scrollTo({ y: 0, animated: false });
+    });
+  }, []);
+
+  // Show the top of the dashboard each time the Home tab opens.
+  useFocusEffect(
+    useCallback(() => {
+      setResumeTick((tick) => tick + 1);
+      scrollHomeToTop();
+    }, [scrollHomeToTop]),
+  );
+
+  // Show the top of the dashboard again when the app returns from the background.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        setResumeTick((tick) => tick + 1);
+        scrollHomeToTop();
+      }
+    });
+    return () => subscription.remove();
+  }, [scrollHomeToTop]);
+
+  // Do not let the browser restore an old scroll position on the home screen.
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    scrollHomeToTop();
+  }, [scrollHomeToTop]);
 
   const nowISO = todayISO();
   const monthKey = currentMonthKey(nowISO);
   const defaultCurrency = profile?.default_currency ?? 'INR';
   const greeting = greetingForNow();
   const firstName = firstNameFromName(profile?.full_name, 'there');
-  const todayLabel = useMemo(() => format(new Date(), 'EEEE, d MMMM yyyy'), []);
+  const todayLabel = useMemo(() => format(new Date(), 'EEEE, d MMMM yyyy'), [resumeTick]);
 
   const summary = useMemo(
     () => getDashboardSummary(expenses, defaultCurrency, nowISO),
@@ -225,6 +263,7 @@ export default function HomeScreen() {
   return (
     <Screen edges={['top']}>
       <ScrollView
+        ref={scrollRef}
         style={{ flex: 1 }}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
