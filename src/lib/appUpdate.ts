@@ -3,7 +3,7 @@ import { requireOptionalNativeModule } from 'expo';
 
 // Android versionCode of the latest APK. Raise this when a new APK is built.
 // OTA updates can change the app screen, but only a new APK can change the app icon.
-export const LATEST_ANDROID_VERSION_CODE = 3;
+export const LATEST_ANDROID_VERSION_CODE = 5;
 
 // Direct link to the latest APK. The in-app installer opens this link.
 export const LATEST_APK_URL =

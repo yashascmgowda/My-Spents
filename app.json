@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "com.myspents.app",
-      "versionCode": 4,
+      "versionCode": 5,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#397D5F"
