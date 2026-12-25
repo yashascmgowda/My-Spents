@@ -12,6 +12,11 @@ import type { Session } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { Platform } from 'react-native';
+
+// Native Google Sign-In is only available on Android/iOS builds. Keep the require
+// guarded so web bundles never load the native module.
+const NativeGoogleSignIn: any =
+  Platform.OS === 'web' ? null : require('@react-native-google-signin/google-signin');
 import { useQueryClient } from '@tanstack/react-query';
 import { friendlyError, logError } from '@/lib/errors';
 import { getRedirectUrl, isValidEmail } from '@/lib/redirects';
@@ -315,6 +320,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithGoogle = useCallback(async () => {
     const isWeb = Platform.OS === 'web';
+
+    // Native Android/iOS: use the native Google Sign-In SDK and sign in to Supabase
+    // with the ID token (no browser, no Supabase URL on the account picker).
+    if (!isWeb) {
+      const webClientId = (process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '').trim();
+      if (webClientId && NativeGoogleSignIn) {
+        const { GoogleSignin, isSuccessResponse, isErrorWithCode, statusCodes } = NativeGoogleSignIn;
+        try {
+          GoogleSignin.configure({ webClientId });
+          await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+          const response = await GoogleSignin.signIn();
+          if (response?.type === 'cancelled') {
+            // User closed the picker. Do nothing, no error.
+            return;
+          }
+          if (!isSuccessResponse(response)) {
+            throw new Error('Google sign-in did not complete. Please try again.');
+          }
+          const idToken = response?.data?.idToken;
+          if (!idToken) {
+            throw new Error('Could not get a Google ID token. Please try again.');
+          }
+          const { error } = await supabase.auth.signInWithIdToken({
+            provider: 'google',
+            token: idToken,
+          });
+          if (error) {
+            throw new Error(friendlyError(error, 'Could not sign in with Google. Please try again.'));
+          }
+          return;
+        } catch (error: any) {
+          if (isErrorWithCode?.(error) && error?.code === statusCodes?.SIGN_IN_CANCELLED) {
+            return;
+          }
+          throw new Error(friendlyError(error, 'Could not sign in with Google. Please try again.'));
+        }
+      }
+      // Fall back to the browser OAuth flow when the native client ID is not configured.
+    }
+
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {

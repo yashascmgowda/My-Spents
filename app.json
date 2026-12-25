@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "com.myspents.app",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#397D5F"
@@ -33,6 +33,7 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
+      "@react-native-google-signin/google-signin",
       [
         "expo-splash-screen",
         {
@@ -41,7 +42,8 @@
           "resizeMode": "contain",
           "backgroundColor": "#F8F7FC"
         }
-      ]
+      ],
+      "@react-native-google-signin/google-signin"
     ],
     "updates": {
       "url": "https://u.expo.dev/7792b69e-f146-4960-b918-11537ec1346e",

@@ -7,6 +7,9 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "533538811777-3u9fc5kepfm9kvnklln0vri8arj6hb9b.apps.googleusercontent.com"
+      },
       "android": {
         "buildType": "apk"
       }
@@ -14,6 +17,9 @@
     "preview": {
       "distribution": "internal",
       "channel": "preview",
+      "env": {
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "533538811777-3u9fc5kepfm9kvnklln0vri8arj6hb9b.apps.googleusercontent.com"
+      },
       "android": {
         "buildType": "apk"
       },
@@ -24,6 +30,9 @@
     "production": {
       "autoIncrement": true,
       "channel": "production",
+      "env": {
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "533538811777-3u9fc5kepfm9kvnklln0vri8arj6hb9b.apps.googleusercontent.com"
+      },
       "android": {
         "buildType": "app-bundle"
       }

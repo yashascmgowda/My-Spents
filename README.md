@@ -92,6 +92,20 @@ The login page has a **Continue with Google** button. It needs a Google OAuth cl
 
 Google login opens the Google account picker in the browser. On a phone, the browser then returns to the app and the session starts. A new Google user gets an empty account with the default categories, like a normal signup.
 
+### Native Google Sign-In on Android/iOS (no browser)
+
+The phone app can sign in with the native Google account picker and an ID token. This avoids the Supabase URL on the account picker. It needs extra Google OAuth clients and a new APK build (OTA cannot add native code).
+
+1. In Google Cloud Console → **Credentials**, create these clients in the same project:
+   - **Android** client: package name `com.myspents.app` and the SHA-1 of every key that signs the app (debug keystore, EAS upload/release keystore, and the Google Play app signing key). One Android client per signing key.
+   - **iOS** client: bundle ID `com.myspents.app` (only if you build iOS).
+   Keep the existing **Web application** client. Its client ID is the value used in code.
+2. Add all client IDs to Supabase → **Authentication → Providers → Google → Authorized Client IDs** (web client first), and keep the web client ID + secret in the main fields. Turn on **Skip nonce check** for iOS if you ship iOS.
+3. Set `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` to the Web client ID in `.env` (already done in this project) and in `eas.json` (already done). For EAS builds, the value is also read from `eas.json` `env`.
+4. Rebuild the app: `eas build -p android --profile preview`. OTA updates alone cannot enable native sign-in.
+
+If `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` is not set, the phone falls back to the browser OAuth flow.
+
 ### Password reset on a phone
 
 - **Installed app / development build:** the reset email opens `myspents://reset-password?code=...`; the app exchanges the code and opens the reset screen. `myspents://reset-password` must be in Supabase's Redirect URLs.
